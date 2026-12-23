@@ -17,6 +17,7 @@ const DispatchSignUp = () => {
    const dispatch = useDispatch();
    const formData = useSelector((state) => state.addUser)
    const dispatchProfile = useSelector((state) => state.dispatchProfiles)
+   console.log(dispatchProfile)
    useEffect(() => {
       dispatch(getProfiles())
    }, [])

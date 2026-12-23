@@ -141,7 +141,7 @@ const DispatchLogin = () => {
                             </div>
                             <span className="text-danger">{passwordValidationState}</span>
                             <div className="d-flex justify-content-center gap-4">
-                                <Link to="/SignUp">
+                                <Link to="/DispatchSignUp">
                                     <button className="btn btn-primary rounded-3">
                                         SignUp
                                     </button>
