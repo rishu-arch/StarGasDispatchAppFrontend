@@ -15,7 +15,7 @@ export const addUser = createAsyncThunk("dispatch/addUser", async (formData, { r
         }
     }
     try {
-        const response = await fetch("http://localhost:3002/api/SignUp", options)
+        const response = await fetch("https://stargasdispatchappbackend.onrender.com/api/SignUp", options)
         if (!response.ok) {
             const errorData = await response.json();
             return rejectWithValue(errorData.message)

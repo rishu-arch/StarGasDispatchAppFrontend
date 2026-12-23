@@ -8,7 +8,7 @@ export const getProfiles = createAsyncThunk("dispatch/getProfiles",async(_,{reje
 {
     try
     {
-        const response = await fetch("http://localhost:3002/api/getProfiles")
+        const response = await fetch("https://stargasdispatchappbackend.onrender.com/api/getProfiles")
         if(!response.ok)
         {
             const errorData = await response.json();

@@ -9,7 +9,7 @@ const initialState =
     id: ""
 }
 export const getOrders = createAsyncThunk("Dispatch/getOrders", async (_, { rejectWithValue }) => {
-    const response = await fetch("http://localhost:3002/api/orders")
+    const response = await fetch("https://stargasdispatchappbackend.onrender.com/api/orders")
     if (!response.ok) {
         const errorData = await response.json();
         return rejectWithValue(errorData.message);
@@ -18,7 +18,7 @@ export const getOrders = createAsyncThunk("Dispatch/getOrders", async (_, { reje
     return orders;
 })
 export const getOrdersByCount = createAsyncThunk("Dispatch/getOrdersByCount", async ({ pageNum, startIndex, lastIndex }, { rejectWithValue }) => {
-    const response = await fetch(`http://localhost:3002/api/ordersByCount?pageNum=${pageNum}&startIndex=${startIndex}&lastIndex=${lastIndex}`)
+    const response = await fetch(`https://stargasdispatchappbackend.onrender.com/api/ordersByCount?pageNum=${pageNum}&startIndex=${startIndex}&lastIndex=${lastIndex}`)
     if (!response.ok) {
         const errorData = await response.json();
         return rejectWithValue(errorData.message);
@@ -27,7 +27,7 @@ export const getOrdersByCount = createAsyncThunk("Dispatch/getOrdersByCount", as
     return ordersByPageNum;
 })
 export const getOrderById = createAsyncThunk("Dispatch/getOrderById", async (id, { rejectWithValue }) => {
-    const response = await fetch(`http://localhost:3002/api/orderById?id=${id}`)
+    const response = await fetch(`https://stargasdispatchappbackend.onrender.com/api/orderById?id=${id}`)
     if (!response.ok) {
         const errorData = await response.json();
         return rejectWithValue(errorData.message);
@@ -44,7 +44,7 @@ export const changeStatus = createAsyncThunk("Dispatch/changeStatus", async ({st
             "Content-Type":"application/json"
         }
     }
-    const response = await fetch(`http://localhost:3002/api/changeStatus?id=${id}&itemIndex=${itemIndex}`,options)
+    const response = await fetch(`https://stargasdispatchappbackend.onrender.com/api/changeStatus?id=${id}&itemIndex=${itemIndex}`,options)
     if (!response.ok) {
         const errorData = await response.json();
         return rejectWithValue(errorData.message);
