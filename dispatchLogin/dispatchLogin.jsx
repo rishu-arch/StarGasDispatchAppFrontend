@@ -150,14 +150,14 @@ const DispatchLogin = () => {
                                     {formData.loading ? "Checking Email and Password" : "Login"}
                                 </button>
                             </div>
-                            <div className="d-flex justify-content-center">
+                            {/* <div className="d-flex justify-content-center">
                                 <div className="col-lg-4">
                                     <button type="button" className="text-nowrap forgot-link btn btn-primary" onClick={ResetPassword} disabled={forgotCoolDown > 0}>
                                         Forget Password
                                     </button>
                                     <span className="text-nowrap mt-5"> {forgotCoolDown > 0 ? `wait ${forgotCoolDown} seconds` : ""}</span>
                                 </div>
-                            </div>
+                            </div> */}
                         </form>
                     </div>
                 </div>
