@@ -18,6 +18,10 @@ const DispatchSignUp = () => {
    const formData = useSelector((state) => state.addUser)
    const dispatchProfile = useSelector((state) => state.dispatchProfiles)
    console.log(dispatchProfile)
+   const userType = dispatchProfile.profiles.find((x)=>
+   (
+         x.id === Number(formData.userTypeId)
+   ))
    useEffect(() => {
       dispatch(getProfiles())
    }, [])
@@ -85,7 +89,7 @@ const DispatchSignUp = () => {
                }),
             {
                pending: 'Saving your details...',
-               success: `Your Account Has Been Created Your Position is`,
+               success: `Your Account Has Been Created Your Position is ${userType.user_type}`,
                error: {
                   render({ data }) {
                      return data?.message || 'Failed to save data.';
