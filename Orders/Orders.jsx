@@ -314,7 +314,7 @@ const Orders = () => {
                     </div>
                     <div className="d-flex justify-content-md-end flex-md-row flex-column mt-3 align-items-center gap-3 me-3 pb-3">
                         <span className="fw-semibold">
-                            Page {currentPage} of {totalPages}
+                            Page {safeCurrentPage} of {totalPages}
                         </span>
                         <div className="col-auto">
                             <select
