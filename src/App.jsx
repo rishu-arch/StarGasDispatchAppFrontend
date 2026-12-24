@@ -8,6 +8,7 @@ import { ToastContainer } from "react-toastify";
 import DispatchLogin from "../dispatchLogin/dispatchLogin.jsx";
 import Orders from "../Orders/Orders.jsx";
 import Dashboard from "../Dashboard/Dashboard.jsx";
+import DashboardHome from "../DashboardHome/DashboardHome.jsx";
 const router = createBrowserRouter([
   {
       path:"/",
@@ -24,6 +25,10 @@ const router = createBrowserRouter([
   {
       path:"/Dashboard",
       element: <Dashboard />
+  },
+  {
+      path:"/Home",
+      element: <DashboardHome />
   },
   ])
 const App = () => {

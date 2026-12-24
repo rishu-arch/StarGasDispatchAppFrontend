@@ -57,16 +57,11 @@ const Orders = () => {
     }, [inputState, filteredOrders])
     const ordersByDropdown = useMemo(() => {
         if (!gasDropdownValue && !statusDropdownValue) return ordersByInput
-        if (gasDropdownValue) {
-            return ordersByInput.filter((x) => (
-                gasDropdownValue ? x.xInside.gas === gasDropdownValue : []
-            ))
-        }
-        else {
-            return ordersByInput.filter((x) => (
-                statusDropdownValue ? x.status === statusDropdownValue : []
-            ))
-        }
+        return ordersByInput.filter((x) => {
+            const matchedGas = gasDropdownValue? x.xInside.gas === gasDropdownValue : [];
+            const matchedStatus = statusDropdownValue ? x.xInside.status === statusDropdownValue : [];
+            return  matchedGas && matchedStatus
+        })
     }, [gasDropdownValue, filteredOrders, ordersByInput, statusDropdownValue])
     const totalOrdersCount = ordersByDropdown.length;
     const totalPages = pageNum === "All" ? 1 : Math.max(1, Math.ceil(totalOrdersCount / pageNum));
@@ -114,8 +109,8 @@ const Orders = () => {
         if (maxOrderId > latestOrderRef.current) {
             latestOrderRef.current = maxOrderId;
             const newOrder = allOrders.find((o) => Number(o.id) === maxOrderId)
-            toast.info(`New Order From ${newOrder?.name || "Customer"}`,{
-                autoClose:false,
+            toast.info(`New Order From ${newOrder?.name || "Customer"}`, {
+                autoClose: false,
             })
             try {
                 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -250,7 +245,7 @@ const Orders = () => {
                             <button className="btn btn-primary" onClick={orderChangeByDate}>Search</button>
                         </form>
                     </div>
-                    <div className="table-responsive"  style={{ width: "100%", maxWidth: "100%", overflowX: "auto" }}>
+                    <div className="table-responsive" style={{ width: "100%", maxWidth: "100%", overflowX: "auto" }}>
                         <table className="table mt-5 table-borderless overflow-x-visible">
                             <thead>
                                 <tr>
