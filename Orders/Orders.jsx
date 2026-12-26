@@ -37,7 +37,6 @@ const Orders = () => {
     // 3. Filter orders by date
     const filteredOrders = useMemo(() => {
         if (!appliedDate) return allOrders;
-
         return allOrders.filter((x) => {
             const orderDate = new Date(x.from_date).toLocaleDateString("en-CA");
             return orderDate >= appliedDate && orderDate <= maxDate;

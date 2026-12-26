@@ -18,9 +18,9 @@ const DispatchSignUp = () => {
    const formData = useSelector((state) => state.addUser)
    const dispatchProfile = useSelector((state) => state.dispatchProfiles)
    console.log(dispatchProfile)
-   const userType = dispatchProfile.profiles.find((x)=>
+   const userType = dispatchProfile.profiles.find((x) =>
    (
-         x.id === Number(formData.userTypeId)
+      x.id === Number(formData.userTypeId)
    ))
    useEffect(() => {
       dispatch(getProfiles())
@@ -65,10 +65,9 @@ const DispatchSignUp = () => {
          setPasswordValidationState("Password must be at least 8 characters");
          isValid = false;
       }
-      else
-         {
-            setPasswordValidationState("");
-         }
+      else {
+         setPasswordValidationState("");
+      }
       return isValid;
    }
    const onChange = (e) => {
