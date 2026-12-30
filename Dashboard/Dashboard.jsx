@@ -1,7 +1,7 @@
 import Orders from "../Orders/Orders.jsx"
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { useNavigate } from "react-router-dom"
+import { useNavigate,Outlet } from "react-router-dom"
 import { useDispatch } from "react-redux"
 import { useSelector } from "react-redux"
 import { logoutDispatch } from "../Store/dispatchLoginSlice.js"
@@ -61,6 +61,7 @@ const Dashboard = () => {
                     <div className="container-fluid">
                         {activeState === "Home" && <DashboardHome />}
                         {activeState === "orders" && <Orders />}
+                        <Outlet />
                     </div>
                 </div>
             </div>

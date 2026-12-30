@@ -7,6 +7,7 @@ import { useMemo } from "react";
 import { Modal, Button } from 'react-bootstrap'
 import { getOrderById, changeStatus, getOrdersByCount } from "../Store/dispatchOrdersSlice.js";
 import { toast } from "react-toastify";
+import Fuse from "fuse.js"
 const Orders = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
@@ -19,6 +20,8 @@ const Orders = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [inputState, setInputState] = useState({})
     const [open, setIsOpen] = useState(false)
+    const [phone_number, setPhone_Number] = useState("");
+    const [name, setName] = useState("");
     const allOrders = orders?.order || [];
     const [gasDropdownValue, setGasDropdownValue] = useState(null);
     const [id, setId] = useState(0);
@@ -28,6 +31,64 @@ const Orders = () => {
     // 1. Format today's date safely (avoiding Temporal Dead Zone error)
     const maxDate = new Date().toLocaleDateString("en-CA"); // Returns "YYYY-MM-DD" in local time
     const date = new Date().toLocaleDateString("en-IN");
+    const CITY_ALIASES = {
+        // Gurugram variants (14 spellings in CSV)
+        ggn: "gurugram",
+        gurgaon: "gurugram",
+        gurgoan: "gurugram",
+        gudgaon: "gurugram",
+        gurugram: "gurugram",
+        gurugaon: "gurugram",
+        gurguram: "gurugram",
+        gurgram: "gurugram",
+        gugaon: "gurugram",
+        grugaon: "gurugram",
+        gurgan: "gurugram",
+        grgaon: "gurugram",
+        gegaon: "gurugram",
+        gurigram: "gurugram",
+        // Manesar variants
+        manesar: "manesar",
+        maneser: "manesar",
+        meanesar: "manesar",
+        manesaer: "manesar",
+        imt: "manesar",
+        // Faridabad variants
+        fbd: "faridabad",
+        faridabad: "faridabad",
+        fridabad: "faridabad",
+        faaridabad: "faridabad",
+        faridabaad: "faridabad",
+        ballabgarh: "faridabad",
+        ballabhgarh: "faridabad",
+        // Sonipat variants
+        sonipat: "sonipat",
+        sonepat: "sonipat",
+        sonippat: "sonipat",
+        kundli: "sonipat",
+        kundali: "sonipat",
+        // Other state/city typos in CSV
+        gujrat: "gujarat",
+        gujarat: "gujarat",
+        dellhi: "delhi",
+        delhi: "delhi",
+        jajjar: "jhajjar",
+        jhahhar: "jhajjar",
+        jhajjar: "jhajjar",
+        ghziabad: "ghaziabad",
+        ghaziabad: "ghaziabad",
+        khushkera: "khushkhera",
+        khushkhera: "khushkhera",
+    };
+    const normalizeAddress = (text = "") =>
+        String(text || "")
+            .toLowerCase()
+            .replace(/(\d+)([a-z]+)/g, "$1 $2") // splits "25faridabad" -> "25 faridabad"
+            .replace(/[^a-z0-9\s]/g, " ")        // strips commas, newlines, "=", hyphens
+            .split(/\s+/)
+            .map((word) => CITY_ALIASES[word] || word)
+            .join(" ")
+            .trim();
     // 2. Fetch initial data
     useEffect(() => {
         dispatch(getOrders());
@@ -42,38 +103,97 @@ const Orders = () => {
             return orderDate >= appliedDate && orderDate <= maxDate;
         });
     }, [allOrders, appliedDate, maxDate]);
+    const normalizedOrders = useMemo(() => {
+        return filteredOrders.map((order, idx) => ({
+            ...order,
+            _rowKey: `${order.id ?? "row"}-${order.itemIndex ?? idx}`,
+            _normAddress: normalizeAddress(order.address),
+            _normName: String(order.name || "").toLowerCase(),
+        }));
+    }, [filteredOrders]);
+    const addressFuse = useMemo(() => {
+        return new Fuse(normalizedOrders, {
+            keys: ["_normAddress"],
+            threshold: 0.3,
+            ignoreLocation: true,
+        });
+    }, [normalizedOrders]);
 
+    const nameFuse = useMemo(() => {
+        return new Fuse(normalizedOrders, {
+            keys: ["_normName"],
+            threshold: 0.3,
+            ignoreLocation: true,
+        });
+    }, [normalizedOrders]);
     // 4. Pagination calculations
     const ordersByInput = useMemo(() => {
-        if (Object.keys(inputState).length === 0) return filteredOrders;
-        return filteredOrders.filter((x) => (
-            Object.entries(inputState).every(([key, value]) => {
-                if (!value) return true;
-                const orderval = x[key] ?? x.xInside?.[key]
-                return String(orderval ?? "").toLowerCase().includes(value.toLowerCase())
+        const activeEntries = Object.entries(inputState).filter(([, val]) => val?.trim());
+        if (activeEntries.length === 0) return normalizedOrders;
+
+        const fuzzyMatchesByKey = {};
+        activeEntries.forEach(([key, value]) => {
+            const rawQuery = value.trim();
+            if (key === "address") {
+                const normQuery = normalizeAddress(rawQuery);
+                fuzzyMatchesByKey.address = new Set(
+                    addressFuse.search(normQuery).map((res) => res.item._rowKey)
+                );
+            } else if (key === "name") {
+                fuzzyMatchesByKey.name = new Set(
+                    nameFuse.search(rawQuery.toLowerCase()).map((res) => res.item._rowKey)
+                );
+            }
+        });
+
+        return normalizedOrders.filter((x) =>
+            activeEntries.every(([key, value]) => {
+                const rawQuery = value.trim();
+
+                if (key === "address") {
+                    const normQuery = normalizeAddress(rawQuery);
+                    return (
+                        x._normAddress.includes(normQuery) ||
+                        fuzzyMatchesByKey.address.has(x._rowKey)
+                    );
+                }
+
+                if (key === "name") {
+                    const lowerQuery = rawQuery.toLowerCase();
+                    return (
+                        x._normName.includes(lowerQuery) ||
+                        fuzzyMatchesByKey.name.has(x._rowKey)
+                    );
+                }
+
+                const orderval = x[key] ?? x.xInside?.[key];
+                return String(orderval ?? "").toLowerCase().includes(rawQuery.toLowerCase());
             })
-        ))
-    }, [inputState, filteredOrders])
+        );
+    }, [inputState, normalizedOrders, addressFuse, nameFuse]);
+
     const ordersByDropdown = useMemo(() => {
         if (!gasDropdownValue && !statusDropdownValue) return ordersByInput
         return ordersByInput.filter((x) => {
-            const matchedGas = gasDropdownValue? x.xInside.gas === gasDropdownValue : [];
+            const matchedGas = gasDropdownValue ? x.xInside.gas === gasDropdownValue : [];
             const matchedStatus = statusDropdownValue ? x.xInside.status === statusDropdownValue : [];
-            return  matchedGas && matchedStatus
+            return matchedGas && matchedStatus
         })
     }, [gasDropdownValue, filteredOrders, ordersByInput, statusDropdownValue])
-    const totalOrdersCount = ordersByDropdown.length;
+    const activeOrders = statusDropdownValue === "completed" ? ordersByDropdown :
+    ordersByDropdown.filter((x) => x.xInside?.status !== "completed")
+    const totalOrdersCount = activeOrders.length;
     const totalPages = pageNum === "All" ? 1 : Math.max(1, Math.ceil(totalOrdersCount / pageNum));
     const safeCurrentPage = Math.min(currentPage, totalPages);
 
     const startIndex = pageNum === "All" ? 0 : (safeCurrentPage - 1) * pageNum;
     const lastIndex = pageNum === "All" ? totalOrdersCount : startIndex + pageNum;
     const visibleOrders = pageNum === "All"
-        ? ordersByDropdown
-        : ordersByDropdown.slice(startIndex, lastIndex);
+        ? activeOrders
+        : activeOrders.slice(startIndex, lastIndex);
 
     // 5. Table headers & constants
-    const excludeKeys = ["orders", "id", "client_id", "xInside", "itemIndex", "statusOfOrder"];
+    const excludeKeys = ["orders", "id", "client_id", "xInside", "itemIndex", "statusOfOrder", "phone_number"];
     const totalHeaders = useMemo(() => {
         if (!allOrders[0]) return [];
         const mainHeaders = Object.keys(allOrders[0]).filter((key) => !excludeKeys.includes(key) && key !== "status");
@@ -153,6 +273,8 @@ const Orders = () => {
     }
     const modalOpen = (order) => {
         setId(order.id)
+        setPhone_Number(order.phone_number)
+        setName(order.name)
         setIsOpen(true);
         setItemIndex(order.itemIndex);
         setStatus(order.status || "")
@@ -166,7 +288,10 @@ const Orders = () => {
                 .then(() => {
                     dispatch(getOrders())
                     setIsOpen(false)
-                    navigate("/Dashboard")
+                    if (status === "completed") {
+                        navigate("/Dashboard/Send", { state: { phone_number: phone_number, name: name } })
+                        const index = visibleOrders.findIndex((x => x.id === id))
+                    }
                 }),
             {
                 pending: 'updating Status...',

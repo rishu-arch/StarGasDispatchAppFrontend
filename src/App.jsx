@@ -9,37 +9,44 @@ import DispatchLogin from "../dispatchLogin/dispatchLogin.jsx";
 import Orders from "../Orders/Orders.jsx";
 import Dashboard from "../Dashboard/Dashboard.jsx";
 import DashboardHome from "../DashboardHome/DashboardHome.jsx";
+import Send from "../Send/Send.jsx";
 const router = createBrowserRouter([
   {
-      path:"/",
-      element: <DispatchLogin />
+    path: "/",
+    element: <DispatchLogin />
   },
   {
-      path:"/DispatchSignUp",
-      element: <DispatchSignUp />
+    path: "/DispatchSignUp",
+    element: <DispatchSignUp />
   },
   {
-      path:"/Orders",
-      element: <Orders />
+    path: "/Orders",
+    element: <Orders />,
   },
   {
-      path:"/Dashboard",
-      element: <Dashboard />
+    path: "/Dashboard",
+    element: <Dashboard />,
+    children: [
+      {
+        path: "Send",
+        element: <Send />
+      }
+    ]
   },
   {
-      path:"/Home",
-      element: <DashboardHome />
+    path: "/Home",
+    element: <DashboardHome />
   },
-  ])
+])
 const App = () => {
   {
-    return(
-    <Provider store={store}>
-      <PersistGate loading={null} persistor={persistor}>
-        <ToastContainer position="top-right" autoClose={2800} />
-        <RouterProvider router={router} />
-      </PersistGate>
-    </Provider>
+    return (
+      <Provider store={store}>
+        <PersistGate loading={null} persistor={persistor}>
+          <ToastContainer position="top-right" autoClose={2800} />
+          <RouterProvider router={router} />
+        </PersistGate>
+      </Provider>
     )
   }
 }

@@ -6,7 +6,7 @@ const initialState =
     orderById: [],
     loading: false,
     error: false,
-    id: ""
+    id: "",
 }
 export const getOrders = createAsyncThunk("Dispatch/getOrders", async (_, { rejectWithValue }) => {
     const response = await fetch("https://stargasdispatchappbackend.onrender.com/api/orders")
@@ -89,6 +89,7 @@ export const getOrdersSlice = createSlice({
         })
         builder.addCase(getOrderById.fulfilled, (state, action) => {
             state.orderById = action.payload?.orderById ?? [];
+            state.phone_number = action.payload?.phone_number ?? "";
             state.loading = false;
             state.error = false;
         })
